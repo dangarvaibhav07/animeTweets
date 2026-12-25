@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+
+{% block title %}AnimeTweet — Moments Worth Sharing{% endblock %}
+
+{% block content %}
+  <section class="hero-landing">
+    <div>
+      <div class="feed-eyebrow">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        <span>アニメツイート &middot; Welcome</span>
+      </div>
+      <h1>
+        Your feed for <span class="feed-title-gradient">iconic anime</span> frames.
+      </h1>
+      <p>
+        A dark-first gallery crafted for fans who want crisp widescreen artwork, clean takes, and zero visual clutter.
+      </p>
+      <div class="hero-ctas">
+        <a href="{% url 'tweet_list' %}" class="btn btn-primary btn-lg">Explore Feed</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'tweet_create' %}" class="btn btn-secondary btn-lg">Share a Moment</a>
+        {% else %}
+          <a href="{% url 'register' %}" class="btn btn-secondary btn-lg">Create Free Account</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <div class="hero-deck-card">
+        <div class="tweet-author-row" style="margin-bottom: 14px;">
+          <span class="avatar" data-avatar-seed="AnimeTweet">A</span>
+          <div>
+            <div class="tweet-author-name">@animetweet</div>
+            <span class="tweet-time">Studio Feed</span>
+          </div>
+        </div>
+        <p class="tweet-text" style="font-size: 17px; color: var(--text);">
+          &ldquo;That one frame hits different every single rewatch. Save your favorites, drop your take, and build a feed worth scrolling.&rdquo;
+        </p>
+        <div class="stat-strip" style="justify-content: flex-start; margin-top: 18px;">
+          <span class="stat-pill">16:9 Lightbox</span>
+          <span class="stat-pill">Live Preview</span>
+          <span class="stat-pill">Bookmarks</span>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

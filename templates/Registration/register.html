@@ -1,0 +1,70 @@
+{% extends "layout.html" %}
+
+{% block title %}Create Account — AnimeTweet{% endblock %}
+
+{% block content %}
+  <section class="auth-wrapper">
+    <aside class="auth-showcase">
+      <div>
+        <div class="auth-jp">参加する</div>
+        <h2>Build your <span class="feed-title-gradient">anime wall.</span></h2>
+        <p>Join AnimeTweet in seconds and start posting your favorite panels, screenshots, and hot takes.</p>
+      </div>
+
+      <ul class="auth-perks">
+        <li>
+          <span class="perk-dot" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          Cinema-grade dark gallery mode by default
+        </li>
+        <li>
+          <span class="perk-dot" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          Unique gradient avatar generated from your handle
+        </li>
+        <li>
+          <span class="perk-dot" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          Bookmark favorite posts directly in your browser
+        </li>
+      </ul>
+    </aside>
+
+    <div class="auth-panel">
+      <h1>Create account</h1>
+      <p class="auth-subtitle">Pick a handle and jump right into the feed.</p>
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-error" role="alert">
+          <span>{{ form.non_field_errors|join:" " }}</span>
+        </div>
+      {% endif %}
+
+      <form method="post" class="auth-form">
+        {% csrf_token %}
+
+        {% for field in form %}
+          <div class="field-group">
+            <label for="{{ field.id_for_label }}" class="field-label">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              <div class="field-error">{{ field.errors|join:" " }}</div>
+            {% endif %}
+            {% if field.help_text %}
+              <div class="field-hint">{{ field.help_text|safe }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top: 8px;">Create Account</button>
+      </form>
+
+      <p class="auth-switch">
+        Already have an account? <a href="{% url 'login' %}">Log in</a>
+      </p>
+    </div>
+  </section>
+{% endblock %}

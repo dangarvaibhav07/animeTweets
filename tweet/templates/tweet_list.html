@@ -1,0 +1,255 @@
+{% extends "layout.html" %}
+
+{% block title %}Feed — AnimeTweet{% endblock %}
+
+{% block content %}
+  <!-- Editorial Feed Hero -->
+  <section class="feed-hero">
+    <div>
+      <div class="feed-eyebrow">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        <span>アニメツイート &middot; Community Gallery</span>
+      </div>
+      <h1 class="feed-title">
+        Moments worth <span class="feed-title-gradient">sharing.</span>
+      </h1>
+      <p class="feed-subtitle">
+        Drop your favorite frames, hot takes, and iconic anime scenes in a gallery built to let artwork breathe.
+      </p>
+    </div>
+
+    <div class="feed-hero-right">
+      <div class="stat-strip" aria-label="Community statistics">
+        <span class="stat-pill"><strong>{{ total_count }}</strong> posts</span>
+        <span class="stat-pill"><strong>{{ media_count }}</strong> frames</span>
+        <span class="stat-pill"><strong>{{ creator_count }}</strong> creator{{ creator_count|pluralize }}</span>
+      </div>
+      {% if user.is_authenticated %}
+        <a href="{% url 'tweet_create' %}" class="btn btn-primary btn-lg">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          Share a Moment
+        </a>
+      {% else %}
+        <a href="{% url 'register' %}" class="btn btn-primary btn-lg">
+          Join &amp; Post Free
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
+        </a>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Active Search Banner -->
+  {% if query %}
+    <div class="search-banner" role="status">
+      <span>
+        Showing <strong>{{ result_count }}</strong> result{{ result_count|pluralize }} for &ldquo;<strong>{{ query }}</strong>&rdquo;
+      </span>
+      <a href="{% url 'tweet_list' %}" class="btn btn-secondary btn-sm">Clear filter</a>
+    </div>
+  {% endif %}
+
+  <!-- Filter & Layout Toolbar -->
+  <div class="feed-toolbar">
+    <div class="filter-tabs" role="tablist" aria-label="Filter posts">
+      <button type="button" class="filter-tab is-active" role="tab" aria-selected="true" data-filter="all">
+        All <span class="tab-count">{{ result_count }}</span>
+      </button>
+      <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="media">
+        Artwork
+      </button>
+      <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="text">
+        Text Only
+      </button>
+      <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="saved">
+        Saved <span class="tab-count" data-saved-count>0</span>
+      </button>
+    </div>
+
+    <div class="view-toggle" role="group" aria-label="Layout view">
+      <button type="button" class="view-btn is-active" data-view="grid" aria-pressed="true" title="Gallery Grid View" aria-label="Gallery grid view">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+      </button>
+      <button type="button" class="view-btn" data-view="feed" aria-pressed="false" title="Single Column Feed View" aria-label="Single column feed view">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="3" width="16" height="7" rx="1.5"/>
+          <rect x="4" y="14" width="16" height="7" rx="1.5"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Posts Grid -->
+  <section class="tweet-grid" data-tweet-grid aria-label="Anime posts">
+    {% for tweet in tweets %}
+      <article
+        class="tweet-card {% if not tweet.photo %}is-text-only{% endif %}"
+        data-tweet-card
+        data-tweet-id="{{ tweet.id }}"
+        data-has-photo="{% if tweet.photo %}true{% else %}false{% endif %}"
+      >
+        {% if tweet.photo %}
+          <div
+            class="tweet-media"
+            role="button"
+            tabindex="0"
+            aria-label="Inspect artwork from @{{ tweet.user.username }}"
+            data-lightbox-trigger
+            data-src="{{ tweet.photo.url }}"
+            data-author="{{ tweet.user.username }}"
+            data-time="{{ tweet.created_at|date:'M j, Y · g:i A' }}"
+            data-caption="{{ tweet.text }}"
+          >
+            <img src="{{ tweet.photo.url }}" alt="{{ tweet.text|truncatechars:80 }}" loading="lazy">
+            <div class="tweet-media-overlay" aria-hidden="true">
+              <span class="media-expand-badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 3 21 3 21 9"/>
+                  <polyline points="9 21 3 21 3 15"/>
+                  <line x1="21" y1="3" x2="14" y2="10"/>
+                  <line x1="3" y1="21" x2="10" y2="14"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+        {% else %}
+          <div class="tweet-quote-banner" aria-hidden="true">
+            <span class="tweet-quote-mark">&ldquo;</span>
+            <span class="tweet-type-badge">Note</span>
+          </div>
+        {% endif %}
+
+        <div class="tweet-body">
+          <div class="tweet-author-row">
+            <span class="avatar" data-avatar-seed="{{ tweet.user.username }}" aria-hidden="true">
+              {{ tweet.user.username|slice:":1"|upper }}
+            </span>
+            <div class="tweet-author-meta">
+              <div class="tweet-author-name">
+                <span>@{{ tweet.user.username }}</span>
+                {% if tweet.user == user %}
+                  <span class="owner-badge">You</span>
+                {% endif %}
+              </div>
+              <time class="tweet-time" datetime="{{ tweet.created_at|date:'c' }}" title="{{ tweet.created_at|date:'M j, Y · g:i A' }}">
+                {{ tweet.created_at|timesince }} ago
+              </time>
+            </div>
+          </div>
+
+          <p class="tweet-text">{{ tweet.text }}</p>
+        </div>
+
+        <footer class="tweet-footer">
+          <div class="tweet-utils">
+            <button type="button" class="card-action" data-save-btn="{{ tweet.id }}" aria-pressed="false" title="Bookmark locally">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+              </svg>
+              <span>Save</span>
+            </button>
+            <button
+              type="button"
+              class="card-action"
+              data-copy-btn
+              data-copy-author="{{ tweet.user.username }}"
+              data-copy-text="{{ tweet.text }}"
+              title="Copy post text"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>Copy</span>
+            </button>
+          </div>
+
+          {% if tweet.user == user %}
+            <div class="tweet-owner-actions">
+              <a href="{% url 'tweet_edit' tweet.id %}" class="card-action is-edit" title="Edit post">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9"/>
+                  <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+                </svg>
+                <span>Edit</span>
+              </a>
+              <a href="{% url 'tweet_delete' tweet.id %}" class="card-action is-delete" title="Delete post">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 6h18"/>
+                  <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                </svg>
+                <span>Delete</span>
+              </a>
+            </div>
+          {% endif %}
+        </footer>
+      </article>
+    {% empty %}
+      <div class="empty-state">
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"/>
+            <circle cx="9" cy="9" r="2"/>
+            <path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>
+          </svg>
+        </div>
+        {% if query %}
+          <h3>No matching posts</h3>
+          <p>Nothing matched &ldquo;{{ query }}&rdquo;. Try another keyword or clear your search.</p>
+          <a href="{% url 'tweet_list' %}" class="btn btn-secondary">Show all posts</a>
+        {% else %}
+          <h3>The feed is waiting for its first frame</h3>
+          <p>Share an iconic anime shot, a quick thought, or a panel you can&rsquo;t stop thinking about.</p>
+          <a href="{% url 'tweet_create' %}" class="btn btn-primary">Create First Post</a>
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    <!-- Client-side filter empty state -->
+    <div class="empty-state" data-filter-empty style="display: none;">
+      <div class="empty-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+        </svg>
+      </div>
+      <h3>Nothing in this filter yet</h3>
+      <p>Switch back to <strong>All</strong> or bookmark a post to see it collected here.</p>
+    </div>
+  </section>
+{% endblock %}
+
+{% block extra_modals %}
+  <div class="lightbox" data-lightbox role="dialog" aria-modal="true" aria-label="Artwork viewer">
+    <div class="lightbox-panel">
+      <button type="button" class="lightbox-close" data-lightbox-close aria-label="Close viewer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+      <div class="lightbox-media">
+        <img data-lightbox-img src="" alt="">
+      </div>
+      <div class="lightbox-meta">
+        <div>
+          <div>
+            <span class="lightbox-author" data-lightbox-author></span>
+            <span class="lightbox-time" data-lightbox-time></span>
+          </div>
+          <p class="lightbox-caption" data-lightbox-caption></p>
+        </div>
+        <a data-lightbox-open href="#" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">
+          Open Full Size
+        </a>
+      </div>
+    </div>
+  </div>
+{% endblock %}

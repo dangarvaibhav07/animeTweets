@@ -1,0 +1,67 @@
+{% extends "layout.html" %}
+
+{% block title %}Log in — AnimeTweet{% endblock %}
+
+{% block content %}
+  <section class="auth-wrapper">
+    <aside class="auth-showcase">
+      <div>
+        <div class="auth-jp">アニメツイート</div>
+        <h2>Back to your <span class="feed-title-gradient">frame feed.</span></h2>
+        <p>Log in to post new anime moments, manage your gallery, and curate your takes.</p>
+      </div>
+
+      <ul class="auth-perks">
+        <li>
+          <span class="perk-dot" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          Upload crisp widescreen artwork with live preview
+        </li>
+        <li>
+          <span class="perk-dot" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          Edit or remove your posts anytime
+        </li>
+        <li>
+          <span class="perk-dot" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          Search across creators and captions instantly
+        </li>
+      </ul>
+    </aside>
+
+    <div class="auth-panel">
+      <h1>Welcome back</h1>
+      <p class="auth-subtitle">Sign in to your AnimeTweet account.</p>
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-error" role="alert">
+          <span>{{ form.non_field_errors|join:" " }}</span>
+        </div>
+      {% endif %}
+
+      <form method="post" class="auth-form">
+        {% csrf_token %}
+
+        {% for field in form %}
+          <div class="field-group">
+            <label for="{{ field.id_for_label }}" class="field-label">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              <div class="field-error">{{ field.errors|join:" " }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top: 8px;">Log in</button>
+      </form>
+
+      <p class="auth-switch">
+        New to AnimeTweet? <a href="{% url 'register' %}">Create an account</a>
+      </p>
+    </div>
+  </section>
+{% endblock %}
